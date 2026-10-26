@@ -1,7 +1,6 @@
 # HR Policy Assistant
 
-Live Demo:(https://hr-policy-assistant-ehhv9bsnjklof9kshhcw3u.streamlit.app/)
-
+Live Demo: https://hr-policy-assistant-ehhv9bsnjklof9kshhcw3u.streamlit.app/
 A rule-based prototype that answers employee questions using the fictional XYZ Company Leave Policy
 
 ## Overview
