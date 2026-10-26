@@ -139,6 +139,17 @@ st.markdown(
         border-radius: 14px !important;
       }
 
+      /* Remove the dark fill from every inner wrapper */
+      [data-testid="stChatInput"] > div,
+      [data-testid="stChatInput"] div[data-baseweb="textarea"],
+      [data-testid="stChatInput"] div[data-baseweb="base-input"],
+      [data-testid="stChatInput"] textarea {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
       [data-testid="stChatInput"] textarea {
         color: #1b2a41 !important;
         -webkit-text-fill-color: #1b2a41 !important;
@@ -149,6 +160,16 @@ st.markdown(
         color: #8a8f99 !important;
         -webkit-text-fill-color: #8a8f99 !important;
         opacity: 1;
+      }
+
+      /* Send button */
+      [data-testid="stChatInputSubmitButton"] {
+        background: transparent !important;
+        color: #b8923a !important;
+      }
+
+      [data-testid="stChatInputSubmitButton"]:hover {
+        background: #f6e9c8 !important;
       }
 
       /* Suggestion and sidebar buttons */
