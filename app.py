@@ -1,4 +1,3 @@
-
 """Local HR Leave Policy Assistant — no API key required."""
 
 import re
@@ -16,18 +15,245 @@ st.set_page_config(
     layout="centered",
 )
 
-st.title("📘 HR Leave Policy Assistant")
-st.caption("Answers are based on the supplied sample leave policy.")
+# Professional navy, warm cream and muted gold theme: visual styling only.
+st.markdown(
+    """
+    <style>
+      :root {
+        --app-bg: #f7f1e5;
+        --sidebar-bg: #0f1d33;
+        --panel-bg: #fffaf0;
+        --panel-border: #e3d6b8;
+        --text-main: #1b2a41;
+        --text-muted: #6b7686;
+        --accent: #b8923a;
+      }
 
-with st.expander("About this assistant"):
-    st.write("Policy: XYZ Company Leave Policy")
-    st.write("Policy number: HR-POL-004")
-    st.write("Version: 2.0")
-    st.write("Effective date: 1 January 2026")
-    st.warning(
-        "This is a policy-question prototype. "
-        "Do not enter real employee personal or medical information."
+      .stApp,
+      [data-testid="stAppViewContainer"] {
+        background: var(--app-bg) !important;
+        color: var(--text-main) !important;
+      }
+
+      [data-testid="stHeader"] {
+        background: rgba(247, 241, 229, 0.96) !important;
+      }
+
+      [data-testid="stBottom"],
+      [data-testid="stBottom"] > div {
+        background: var(--app-bg) !important;
+      }
+
+      .block-container {
+        max-width: 1000px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+      }
+
+      p, li, label,
+      [data-testid="stMarkdownContainer"],
+      [data-testid="stCaptionContainer"] {
+        color: var(--text-main);
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        color: #14253f !important;
+        letter-spacing: -0.02em;
+      }
+
+      /* Remove unwanted dark text backgrounds inside the hero. */
+      .hero,
+      .hero *,
+      .hero [data-testid="stMarkdownContainer"],
+      .hero [data-testid="stMarkdownContainer"] * {
+        background-color: transparent !important;
+      }
+
+      .hero {
+        padding: 1.8rem;
+        border: 1px solid #2f4a73;
+        border-radius: 16px;
+        background: linear-gradient(
+          135deg, #14253f 0%, #1f3a5f 100%
+        ) !important;
+        color: #f1f5f9;
+        margin-bottom: 1.5rem;
+      }
+
+      .hero h1 {
+        color: #ffffff !important;
+        font-size: 2rem;
+        margin: 0 0 0.5rem 0;
+      }
+
+      .hero p {
+        color: #dfe6f1 !important;
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      .eyebrow {
+        color: #d4b36a !important;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.72rem;
+        font-weight: 700;
+        margin-bottom: 0.7rem;
+      }
+
+      /* Sidebar */
+      [data-testid="stSidebar"] {
+        background: var(--sidebar-bg) !important;
+        border-right: 1px solid #22344f;
+      }
+
+      [data-testid="stSidebar"] * {
+        color: #f3ead6 !important;
+      }
+
+      [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+        color: #b9c2d0 !important;
+      }
+
+      [data-testid="stSidebar"] hr {
+        border-color: #2c3f5f !important;
+      }
+
+      /* Chat message cards */
+      [data-testid="stChatMessage"] {
+        background: var(--panel-bg) !important;
+        border: 1px solid var(--panel-border);
+        border-radius: 14px;
+        padding: 0.8rem 1rem;
+      }
+
+      [data-testid="stChatMessage"] p,
+      [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {
+        color: var(--text-main) !important;
+      }
+
+      /* Chat input */
+      [data-testid="stChatInput"] {
+        background: #fffaf0 !important;
+        border: 1px solid #d9c58f !important;
+        border-radius: 14px !important;
+      }
+
+      [data-testid="stChatInput"] textarea {
+        color: #1b2a41 !important;
+        -webkit-text-fill-color: #1b2a41 !important;
+        caret-color: var(--accent);
+      }
+
+      [data-testid="stChatInput"] textarea::placeholder {
+        color: #8a8f99 !important;
+        -webkit-text-fill-color: #8a8f99 !important;
+        opacity: 1;
+      }
+
+      /* Suggestion and sidebar buttons */
+      .stButton > button {
+        background: #fffaf0 !important;
+        color: #14253f !important;
+        border: 1px solid #d9c58f !important;
+        border-radius: 10px !important;
+        min-height: 2.7rem;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .stButton > button p,
+      .stButton > button span {
+        color: #14253f !important;
+      }
+
+      .stButton > button:hover {
+        background: #f6e9c8 !important;
+        border-color: #b8923a !important;
+      }
+
+      /* Sidebar buttons stay dark */
+      [data-testid="stSidebar"] .stButton > button {
+        background: #1a2c4a !important;
+        border: 1px solid #3a4d6e !important;
+      }
+
+      [data-testid="stSidebar"] .stButton > button p,
+      [data-testid="stSidebar"] .stButton > button span {
+        color: #f3ead6 !important;
+      }
+
+      [data-testid="stSidebar"] .stButton > button:hover {
+        background: #243b5e !important;
+        border-color: #d4b36a !important;
+      }
+
+      /* Alerts and expanders */
+      [data-testid="stAlert"] {
+        background: #fbf3df !important;
+        border: 1px solid #e0cf9f;
+        border-radius: 10px;
+      }
+
+      [data-testid="stSidebar"] [data-testid="stAlert"] {
+        background: #1a2c4a !important;
+        border: 1px solid #8a7340;
+      }
+
+      [data-testid="stExpander"] {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+      }
+
+      .small-note {
+        color: var(--text-muted) !important;
+        font-size: 0.85rem;
+      }
+
+      hr {
+        border-color: #e3d6b8 !important;
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+st.markdown(
+    """
+    <div class="hero">
+      <div class="eyebrow">Employee self-service · Sample policy</div>
+      <h1>📘 HR Policy Assistant</h1>
+      <p>Ask a question about leave entitlements, rules, or the application process.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+with st.sidebar:
+    st.subheader("About this assistant")
+    st.write("**Policy:** XYZ Company Leave Policy")
+    st.write("**Policy number:** HR-POL-004")
+    st.write("**Version:** 2.0")
+    st.write("**Effective date:** 1 January 2026")
+    st.divider()
+
+    st.markdown("**How it works**")
+    st.caption(
+        "This prototype matches questions to predefined policy rules. "
+        "It does not use a generative AI model or external API."
     )
+    st.warning(
+        "Use fictional examples only. Do not enter real employee personal "
+        "or medical information."
+    )
+
+    if st.button("Clear conversation", use_container_width=True):
+        st.session_state.messages = []
+        st.session_state.pending_question = None
+        st.rerun()
 
 
 def normalise(text: str) -> str:
@@ -46,7 +272,7 @@ def answer_question(question: str) -> str:
     if is_private_data_request(question):
         return get_privacy_refusal()
 
-    # Annual leave: monthly accrual must be checked before annual totals.
+    # Annual leave monthly accrual.
     if (
         ("annual" in q or "yearly leave" in q)
         and any(word in q for word in [
@@ -59,6 +285,7 @@ def answer_question(question: str) -> str:
             "per month of service. [Section 4.1]"
         )
 
+    # Annual leave entitlement.
     if (
         "annual" in q
         and any(word in q for word in [
@@ -179,24 +406,26 @@ def answer_question(question: str) -> str:
 
     # Maternity leave.
     if "maternity" in q:
-        if any(term in q for term in ["how many", "how long", "duration", "weeks"]):
+        if any(term in q for term in [
+            "how many", "how long", "duration", "weeks",
+        ]):
             return (
                 "Eligible female employees with at least 6 months of "
                 "service receive 16 paid weeks of Maternity Leave per "
-                "child. [Section 4.0 and the maternity leave policy]"
+                "child. [Section 4.4]"
             )
-
         return get_unknown_answer()
 
     # Paternity leave.
     if "paternity" in q:
-        if any(term in q for term in ["how many", "how long", "duration", "days"]):
+        if any(term in q for term in [
+            "how many", "how long", "duration", "days",
+        ]):
             return (
                 "Confirmed male employees are eligible for 7 consecutive "
                 "calendar days of Paternity Leave per child, for a maximum "
-                "of 2 children during employment. [Paternity Leave policy]"
+                "of 2 children during employment. [Section 4.5]"
             )
-
         return get_unknown_answer()
 
     # Marriage leave.
@@ -205,7 +434,7 @@ def answer_question(question: str) -> str:
             "Confirmed employees may take 5 paid working days of Marriage "
             "Leave once during employment. The request must be made "
             "14 calendar days in advance, and the leave must be taken "
-            "within 30 days either side of the wedding. [Marriage Leave policy]"
+            "within 30 days either side of the wedding. [Section 4.6]"
         )
 
     # Bereavement leave.
@@ -213,12 +442,16 @@ def answer_question(question: str) -> str:
         return (
             "Bereavement Leave is up to 5 paid working days for immediate "
             "family and up to 2 working days for specified extended family. "
-            "Notify the manager as soon as possible. [Bereavement Leave policy]"
+            "Notify the manager as soon as possible. [Section 4.7]"
         )
 
     # Compensatory off.
-    if any(term in q for term in ["comp off", "compensatory off", "compensatory leave"]):
-        if any(term in q for term in ["how long", "when", "within", "expire", "use"]):
+    if any(term in q for term in [
+        "comp off", "compensatory off", "compensatory leave",
+    ]):
+        if any(term in q for term in [
+            "how long", "when", "within", "expire", "use",
+        ]):
             return (
                 "Compensatory Off must be taken within 60 calendar days "
                 "of the day worked; after that, it lapses. It cannot be "
@@ -251,7 +484,7 @@ def answer_question(question: str) -> str:
             "contracts. [Sections 2.1 and 2.3]"
         )
 
-    # Application and approval.
+    # Applying for leave.
     if any(term in q for term in [
         "apply for leave", "leave application", "peoplehub",
         "submit leave", "request leave",
@@ -264,6 +497,7 @@ def answer_question(question: str) -> str:
             "[Section 6]"
         )
 
+    # Approval timelines.
     if any(term in q for term in [
         "manager approve", "approval time", "approve or reject",
         "how long to approve", "leave approval",
@@ -318,21 +552,37 @@ def answer_question(question: str) -> str:
             "Leave records and reasons, including medical information, "
             "are confidential. Access is limited to the employee, their "
             "line manager for approval and planning, and authorised HR "
-            "staff. [Confidentiality section]"
+            "staff. [Section 9]"
         )
 
-    # Unsupported questions must use the exact required fallback.
+    # Required exact fallback for unsupported questions.
     return get_unknown_answer()
 
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
+# Display previous chat messages.
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-question = st.chat_input("Ask a question about the leave policy")
+st.markdown("#### Try a common question")
+st.caption("Choose a suggestion, or type your own question below.")
+
+suggestion_cols = st.columns(3)
+suggestions = [
+    ("Annual leave", "How many Annual Leave days are available per year?"),
+    ("Sick leave", "How many Sick Leave days are available per year?"),
+    ("Applying for leave", "How do I apply for leave?"),
+]
+
+for col, (label, prompt) in zip(suggestion_cols, suggestions):
+    with col:
+        if st.button(label, use_container_width=True):
+            st.session_state.pending_question = prompt
+
+question = st.chat_input("Type your HR policy question here…")
+
+if st.session_state.get("pending_question"):
+    question = st.session_state.pop("pending_question")
 
 if question:
     st.session_state.messages.append(
